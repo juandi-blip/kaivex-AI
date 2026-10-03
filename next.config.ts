@@ -11,6 +11,10 @@ import { withBotId } from "botid/next/config";
 // React's dev build needs eval() for debugging features (rebuilding callstacks
 // across environments). It never uses eval() in production, so this stays out
 // of the shipped policy.
+// Resend stays server-side only. Supabase is now also called directly from the
+// browser (lib/supabase-browser.ts) for the Google OAuth flow — the client
+// needs to reach Supabase's auth/REST API to complete the session after the
+// provider redirect, so its domain is in connect-src.
 const devScriptSrc = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
 
 const csp = [
@@ -20,7 +24,7 @@ const csp = [
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   "media-src 'self' https://*.public.blob.vercel-storage.com",
-  "connect-src 'self' https://va.vercel-scripts.com",
+  "connect-src 'self' https://va.vercel-scripts.com https://*.supabase.co",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
