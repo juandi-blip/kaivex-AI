@@ -14,8 +14,12 @@ import { withBotId } from "botid/next/config";
 // Resend stays server-side only. Supabase is now also called directly from the
 // browser (lib/supabase-browser.ts) for the Google OAuth flow — the client
 // needs to reach Supabase's auth/REST API to complete the session after the
-// provider redirect, so its domain is in connect-src.
+// provider redirect, so its domain is in connect-src. Scoped to this project's
+// own Supabase URL rather than a `*.supabase.co` wildcard, since a wildcard
+// would let an XSS payload exfiltrate data to any attacker-controlled project
+// on Supabase's shared domain.
 const devScriptSrc = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
 const csp = [
   "default-src 'self'",
@@ -24,7 +28,7 @@ const csp = [
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   "media-src 'self' https://*.public.blob.vercel-storage.com",
-  "connect-src 'self' https://va.vercel-scripts.com https://*.supabase.co",
+  `connect-src 'self' https://va.vercel-scripts.com${supabaseUrl ? ` ${supabaseUrl}` : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
